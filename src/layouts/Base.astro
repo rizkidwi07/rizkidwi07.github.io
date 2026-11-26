@@ -1,50 +1,72 @@
 ---
 import '../styles/global.css';
-import Nav from '../components/Nav.astro';
-import Footer from '../components/Footer.astro';
+import { ClientRouter } from 'astro:transitions';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { ui, altHref, type Lang } from '../i18n/ui';
 
-interface Props { title?: string; description?: string; }
-const siteName = "Rizki Dwi Sya’bana Nugraha";
-const { title, description = "Data Scientist, Machine Learning Engineer, and AI Engineer building NLP, computer vision, and MLOps systems that get deployed and used." } = Astro.props;
-const fullTitle = title ? `${title} | ${siteName}` : `${siteName} | Data Scientist, ML Engineer, and AI Engineer`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+interface Props { lang: Lang; title?: string; description?: string }
+const { lang, title, description } = Astro.props;
+const t = ui[lang];
+const fullTitle = title ? `${title} | ${t.siteName}` : t.title;
+const desc = description ?? t.description;
+const path = Astro.url.pathname;
+const canonical = new URL(path, Astro.site);
+const enUrl = new URL(altHref(path, 'en'), Astro.site);
+const idUrl = new URL(altHref(path, 'id'), Astro.site);
 const ogImage = new URL('/og-image.png', Astro.site);
 ---
 <!doctype html>
-<html lang="en">
+<html lang={t.htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="id" href={idUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={desc} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content={lang === 'id' ? 'id_ID' : 'en_US'} />
+    <meta property="og:site_name" content={t.siteName} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Rizki Dwi Sya’bana Nugraha, Data Scientist, ML Engineer, and AI Engineer" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={desc} />
     <meta name="twitter:image" content={ogImage} />
     <script is:inline>
       (function () {
-        var t = null;
-        try { t = localStorage.getItem('theme'); } catch (e) {}
-        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.classList.add('js');
+        function apply() {
+          var t = null;
+          try { t = localStorage.getItem('theme'); } catch (e) {}
+          if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', t);
+        }
+        apply();
+        document.addEventListener('astro:before-swap', function (e) {
+          e.newDocument.documentElement.classList.add('js');
+          e.newDocument.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme'));
+        });
       })();
     </script>
+    <ClientRouter />
   </head>
   <body class="min-h-screen flex flex-col">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-bg">Skip to content</a>
-    <Nav />
+    <div id="progress" aria-hidden="true"></div>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-bg">{t.nav.skip}</a>
+    <SiteHeader lang={lang} path={path} />
     <main id="main" class="flex-1"><slot /></main>
-    <Footer />
+    <SiteFooter lang={lang} />
+    <script>
+      import '../scripts/motion';
+    </script>
   </body>
 </html>

@@ -1,0 +1,300 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SectionHead from './SectionHead.astro';
+import { ui, categoryLabel, kindLabel, projectHref, fmtMonth, type Lang } from '../i18n/ui';
+import { loadProjects } from '../i18n/projects';
+import { skills, about, experience, education, orgs, papers, certGroups, techMarquee } from '../i18n/profile';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const cv = lang === 'id' ? '/cv/Rizki-Dwi-Syabana-Nugraha-CV-ID.pdf' : '/cv/Rizki-Dwi-Syabana-Nugraha-CV.pdf';
+
+const projects = await loadProjects(lang);
+const featured = projects.filter((p) => p.featured);
+const cats = ['NLP', 'Computer Vision', 'MLOps', 'Machine Learning', 'Recommender Systems', 'Analytics'];
+
+const photos = import.meta.glob('/src/assets/profile/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' });
+const photo = Object.values(photos)[0] as ImageMetadata | undefined;
+const imgs = import.meta.glob('/src/assets/projects/*/*.{png,jpg,jpeg,webp}', { eager: true, import: 'default' }) as Record<string, ImageMetadata>;
+const img = (id: string, f: string) => imgs[`/src/assets/projects/${id}/${f}`];
+const covers: Record<string, { kind: 'wide' | 'phones'; files: string[]; bare?: boolean }> = {
+  'puskesmas-chatbot': { kind: 'wide', files: ['chat-laptop.png'], bare: true },
+  'peka-toksin': { kind: 'phones', files: ['app-detect-mold.jpg', 'app-home.jpg'] },
+  'mlops-churn': { kind: 'wide', files: ['prometheus.png'] },
+};
+const exp = experience[lang];
+const edu = education[lang];
+const sk = skills[lang];
+const ab = about[lang];
+---
+<Base lang={lang}>
+  <!-- HERO -->
+  <section class="relative overflow-hidden pt-28 md:pt-36" data-section="top">
+    <div class="grid-bg pointer-events-none absolute inset-0" aria-hidden="true" data-parallax="-0.03"></div>
+    <div class="relative mx-auto grid max-w-6xl gap-14 px-5 pb-16 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-7">
+        <p class="mono-label flex flex-wrap items-center gap-x-3 gap-y-1" data-reveal>
+          <span class="text-accent">{t.hero.folio}</span><span aria-hidden="true">/</span><span>Bandung, ID</span>
+        </p>
+        <p class="mt-5 inline-flex items-start gap-2.5 rounded-2xl border border-line bg-surface px-3.5 py-2 text-sm text-muted" data-reveal style="--d:60ms">
+          <span class="pulse mt-[7px] h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>{t.hero.status}
+        </p>
+        <h1 class="serif mt-7 text-[clamp(2.7rem,6.2vw,4.9rem)] leading-[1]" data-reveal style="--d:120ms">Rizki Dwi<br />Sya’bana Nugraha</h1>
+        <p class="mt-7 flex flex-wrap gap-x-3 gap-y-1 text-lg font-medium sm:text-xl" data-reveal style="--d:200ms">
+          {t.hero.roles.map((r, i) => (<><span>{r}</span>{i < t.hero.roles.length - 1 && <span class="text-accent" aria-hidden="true">/</span>}</>))}
+        </p>
+        <p class="mt-6 max-w-xl text-lg" data-reveal style="--d:260ms">{t.hero.lead}</p>
+        <p class="mt-3 max-w-xl text-muted" data-reveal style="--d:300ms">{t.hero.sub}</p>
+        <div class="mt-9 flex flex-wrap gap-3" data-reveal style="--d:360ms">
+          <a href="#work" class="btn btn-primary">{t.hero.ctaWork}<span aria-hidden="true">↓</span></a>
+          <a href={cv} class="btn">{t.hero.ctaCV}</a>
+          <a href="#contact" class="btn">{t.hero.ctaContact}</a>
+        </div>
+      </div>
+      <div class="lg:col-span-5" data-reveal="right" style="--d:200ms">
+        <div data-parallax="0.05">
+          <div class="crop mx-auto max-w-sm">
+            <span class="crop-b"></span>
+            <div class="overflow-hidden border border-line bg-surface">
+              {photo
+                ? <Image src={photo} alt={t.hero.photoAlt} width={720} class="aspect-[4/5] w-full object-cover" loading="eager" />
+                : <div class="work-cover grid aspect-[4/5] w-full place-items-center serif text-6xl text-accent" aria-hidden="true">RD</div>}
+              <dl class="grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 border-t border-line p-4 text-sm">
+                <dt class="mono-label">{t.hero.specBased}</dt><dd>{t.hero.specBasedV}</dd>
+                <dt class="mono-label">{t.hero.specFocus}</dt><dd>{t.hero.specFocusV}</dd>
+                <dt class="mono-label">{t.hero.specDegree}</dt><dd>{t.hero.specDegreeV}</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative mx-auto max-w-6xl px-5 pb-6">
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-line pt-8 md:grid-cols-4" data-stagger>
+        {t.stats.map((s) => (
+          <div data-reveal>
+            <dt class="serif text-5xl text-accent md:text-6xl" data-count={s.v} data-suffix={s.s}>{s.v}{s.s}</dt>
+            <dd class="mt-2 text-sm text-muted">{s.l}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <div class="relative overflow-hidden border-y border-line py-4" aria-hidden="true">
+      <div class="marquee mono-label whitespace-nowrap">
+        {[0, 1].map(() => (<div class="flex shrink-0 items-center">{techMarquee.map((m) => (<span class="px-6">{m}<span class="ml-12 text-accent">+</span></span>))}</div>))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 WORK -->
+  <section id="work" data-section="work" class="mx-auto max-w-6xl px-5 py-24 md:py-32">
+    <SectionHead n={t.sec.work.n} label={t.sec.work.label} title={t.sec.work.title} />
+    <div class="space-y-24 md:space-y-32">
+      {featured.map((p, i) => {
+        const c = covers[p.id];
+        return (
+          <article class="work-row" data-reveal>
+            <a href={projectHref(lang, p.id)} class="grid items-center gap-8 md:grid-cols-12 md:gap-12">
+              <div class={`md:col-span-7 ${i % 2 ? 'md:order-2' : ''}`}>
+                <div class="work-cover crop relative aspect-[16/10] overflow-hidden rounded-sm border border-line">
+                  <span class="crop-b"></span>
+                  {c && (
+                    <div class="absolute inset-0" data-parallax="0.035">
+                      {c.kind === 'wide'
+                        ? <div class="grid h-full place-items-center p-5"><Image src={img(p.id, c.files[0])} alt="" class={`cover-img max-h-full w-auto max-w-full ${c.bare ? '' : 'rounded-md border border-line shadow-2xl'}`} loading="lazy" /></div>
+                        : <div class="flex h-full items-center justify-center gap-4 p-4">{c.files.map((f, k) => <Image src={img(p.id, f)} alt="" class={`cover-img h-[90%] w-auto rounded-2xl border border-line shadow-2xl ${k ? 'translate-y-5' : '-translate-y-2'}`} loading="lazy" />)}</div>}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div class={`md:col-span-5 ${i % 2 ? 'md:order-1' : ''}`}>
+                <p class="mono-label flex gap-3"><span class="text-accent">0{i + 1}</span><span>{categoryLabel[lang][p.category]}</span><span>{p.year}</span></p>
+                <h3 class="serif mt-3 text-[clamp(1.8rem,3.4vw,2.6rem)]">{p.title}</h3>
+                <p class="mt-4 text-muted">{p.summary}</p>
+                <div class="mt-6 flex items-baseline gap-4 border-t border-line pt-5">
+                  <span class="serif text-4xl text-accent">{p.metricValue}</span>
+                  <span class="text-sm text-muted">{p.metricLabel}</span>
+                </div>
+                <p class="mono-label mt-5">{p.stack.slice(0, 4).join('  ·  ')}</p>
+                <p class="mt-6 inline-flex items-center gap-2 font-medium text-accent">{t.work.open}<span class="arrow" aria-hidden="true">→</span></p>
+              </div>
+            </a>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- 02 ALL PROJECTS -->
+  <section id="all" data-section="all" class="mx-auto max-w-6xl px-5 pb-24 md:pb-32">
+    <SectionHead n={t.sec.all.n} label={t.sec.all.label} title={t.sec.all.title} />
+    <div class="flex flex-wrap items-center justify-between gap-4" data-reveal>
+      <div class="flex flex-wrap gap-2" role="group" aria-label={t.all.filterLabel}>
+        <button type="button" data-filter="__all" aria-pressed="true" class="rounded-full border border-line px-4 py-1.5 text-sm transition-colors hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent">{t.all.filterAll}</button>
+        {cats.map((c) => <button type="button" data-filter={c} aria-pressed="false" class="rounded-full border border-line px-4 py-1.5 text-sm transition-colors hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent">{categoryLabel[lang][c]}</button>)}
+      </div>
+      <p class="mono-label" data-count-label data-template={t.all.count(0).replace('0', '{n}')}>{t.all.count(projects.length)}</p>
+    </div>
+    <div class="mt-8 border-t border-line" data-reveal>
+      <div class="mono-label hidden grid-cols-[3rem_1fr_9rem_11rem_4rem_8rem] gap-4 border-b border-line px-2 py-3 md:grid">
+        <span>#</span><span>{t.all.colProject}</span><span>{t.all.colArea}</span><span>{t.all.colType}</span><span>{t.all.colYear}</span><span class="text-right">{t.all.colResult}</span>
+      </div>
+      {projects.map((p, i) => (
+        <a href={projectHref(lang, p.id)} data-category={p.category} class="proj-row grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-1 border-b border-line px-2 py-5 md:grid-cols-[3rem_1fr_9rem_11rem_4rem_8rem] md:items-center">
+          <span class="mono-label pt-1">{String(i + 1).padStart(2, '0')}</span>
+          <span class="block"><span class="title serif text-xl">{p.title}</span><span class="mt-1 block max-w-xl text-sm text-muted">{p.summary}</span></span>
+          <span class="col-start-2 flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-muted md:contents">
+            <span>{categoryLabel[lang][p.category]}</span>
+            <span>{kindLabel[lang][p.kind]}</span>
+            <span class="font-mono">{p.year}</span>
+          </span>
+          <span class="col-start-2 flex items-center gap-2 font-medium text-accent md:col-start-auto md:justify-end"><span>{p.metricValue}</span><span class="arrow" aria-hidden="true">→</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 03 ABOUT -->
+  <section id="about" data-section="about" class="border-y border-line bg-surface">
+    <div class="mx-auto max-w-6xl px-5 py-24 md:py-32">
+      <SectionHead n={t.sec.about.n} label={t.sec.about.label} title={t.sec.about.title} />
+      <div class="grid gap-14 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <p class="serif text-[clamp(1.6rem,2.6vw,2.2rem)] leading-snug text-accent" data-reveal>“{ab.statement}”</p>
+          <div class="mt-8 space-y-4 text-lg" data-stagger>
+            {ab.paras.map((p) => <p data-reveal>{p}</p>)}
+          </div>
+        </div>
+        <div class="lg:col-span-7">
+          <p class="mono-label mb-6" data-reveal>{t.about.skills}</p>
+          <dl class="grid gap-x-10 gap-y-7 sm:grid-cols-2" data-stagger>
+            {sk.map((s) => (
+              <div class="border-t border-line pt-4" data-reveal>
+                <dt class="font-semibold">{s.group}</dt>
+                <dd class="mt-2 text-sm leading-relaxed text-muted">{s.items}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 EXPERIENCE -->
+  <section id="experience" data-section="experience" class="mx-auto max-w-6xl px-5 py-24 md:py-32">
+    <SectionHead n={t.sec.experience.n} label={t.sec.experience.label} title={t.sec.experience.title} />
+    <ol class="spine ml-1.5 space-y-14 pl-8 md:pl-12 [--pad:2rem] md:[--pad:3rem]">
+      {exp.map((r) => (
+        <li class="relative" data-reveal>
+          <span class={`spine-node ${r.highlight ? 'hl' : ''}`} style="left:calc(var(--pad) * -1 - 4.75px)" aria-hidden="true"></span>
+          <p class="mono-label">{r.period} · {r.duration} · {r.place}</p>
+          <h3 class="serif mt-2 text-[clamp(1.5rem,2.6vw,2rem)]">{r.title}</h3>
+          <p class="text-muted">{r.org} · {r.type}{r.note ? ` · ${r.note}` : ''}</p>
+          <ul class="mt-4 max-w-3xl list-disc space-y-2 pl-5">{r.bullets.map((b) => <li>{b}</li>)}</ul>
+          {r.tools && <p class="mt-4 max-w-3xl text-sm text-muted"><span class="font-medium text-ink">{t.exp.tools}:</span> {r.tools}</p>}
+        </li>
+      ))}
+    </ol>
+
+    <div class="mt-24 grid gap-16 lg:grid-cols-2">
+      <div data-reveal>
+        <h3 class="mono-label border-b border-line pb-3">{t.exp.education}</h3>
+        <p class="serif mt-5 text-2xl">{edu.school}</p>
+        <p class="text-muted">{edu.degree}</p>
+        <p class="mono-label mt-1">{edu.period}</p>
+        <dl class="mt-5 space-y-2 text-[0.95rem]">
+          <div><dt class="inline font-medium">{t.exp.grade}: </dt><dd class="inline">{edu.grade}</dd></div>
+          <div><dt class="inline font-medium">{t.exp.honors}: </dt><dd class="inline">{edu.honors}</dd></div>
+          <div><dt class="inline font-medium">{t.exp.thesis}: </dt><dd class="inline">{edu.thesis}</dd></div>
+          <div><dt class="inline font-medium">{t.exp.activities}: </dt><dd class="inline">{edu.activities}</dd></div>
+          <div><dt class="inline font-medium">{t.exp.coursework}: </dt><dd class="inline">{edu.coursework}</dd></div>
+        </dl>
+      </div>
+      <div data-reveal style="--d:120ms">
+        <h3 class="mono-label border-b border-line pb-3">{t.exp.orgs}</h3>
+        <ul class="mt-5 space-y-6">
+          {orgs[lang].map((o) => (
+            <li>
+              <p class="font-semibold">{o.title}</p>
+              <p class="text-sm text-muted">{o.org}</p>
+              <p class="mono-label mt-1">{o.period}</p>
+              <p class="mt-2 text-[0.95rem]">{o.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 CREDENTIALS -->
+  <section id="credentials" data-section="credentials" class="border-y border-line bg-surface">
+    <div class="mx-auto max-w-6xl px-5 py-24 md:py-32">
+      <SectionHead n={t.sec.credentials.n} label={t.sec.credentials.label} title={t.sec.credentials.title} />
+      <div class="grid gap-16 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <h3 class="mono-label border-b border-line pb-3" data-reveal>{t.cred.papers}</h3>
+          <p class="mt-4 text-sm text-muted" data-reveal>{t.cred.paperNote}</p>
+          <ul class="mt-6 space-y-8" data-stagger>
+            {papers[lang].map((p) => (
+              <li data-reveal>
+                <p class="serif text-xl leading-snug">{p.title}</p>
+                <p class="mt-2 text-sm text-muted">{p.venue}</p>
+                <p class="mt-1 text-sm">{p.role} · <a href={`https://doi.org/${p.doi}`} rel="noopener" class="u-link text-accent">{t.cred.doi}: {p.doi}</a></p>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="lg:col-span-7">
+          <h3 class="mono-label border-b border-line pb-3" data-reveal>{t.cred.certs}</h3>
+          <p class="mt-4 text-sm text-muted" data-reveal>{t.cred.certNote}</p>
+          <div class="mt-6 border-t border-line" data-stagger>
+            {certGroups.map((g, gi) => (
+              <details open={gi === 0} class="border-b border-line" data-reveal>
+                <summary class="flex items-center justify-between gap-4 py-4">
+                  <span class="serif text-xl">{g.title[lang]}</span>
+                  <span class="flex items-center gap-3"><span class="mono-label">{t.cred.items(g.items.length)}</span><span class="plus mono-label text-accent text-lg" aria-hidden="true">+</span></span>
+                </summary>
+                <ul class="pb-5">
+                  {g.items.map((c) => (
+                    <li class="flex flex-col gap-0.5 py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                      <span><span class="font-medium">{c.name}</span><span class="block text-sm text-muted">{c.by}</span></span>
+                      <span class="mono-label shrink-0">{c.date.length > 4 ? fmtMonth(c.date, lang) : c.date}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 CONTACT -->
+  <section id="contact" data-section="contact" class="relative overflow-hidden">
+    <div class="grid-bg pointer-events-none absolute inset-0 opacity-70" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-6xl px-5 py-24 md:py-32">
+      <SectionHead n={t.sec.contact.n} label={t.sec.contact.label} title={t.sec.contact.title} />
+      <div class="grid gap-14 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <p class="max-w-xl text-lg" data-reveal>{t.contact.lead}</p>
+          <a href="mailto:rizkidwi78@gmail.com" class="u-link serif mt-8 inline-block text-[clamp(1.6rem,4.4vw,3rem)] text-accent" data-reveal>rizkidwi78@gmail.com</a>
+          <div class="mt-9 flex flex-wrap gap-3" data-reveal>
+            <a href="mailto:rizkidwi78@gmail.com" class="btn btn-primary">{t.contact.email}</a>
+            <a href="https://www.linkedin.com/in/rizkidwi7" rel="noopener" class="btn">LinkedIn</a>
+            <a href="https://github.com/rizkidwi07" rel="noopener" class="btn">GitHub</a>
+            <a href={cv} class="btn">{t.contact.cv}</a>
+          </div>
+        </div>
+        <dl class="grid grid-cols-[auto_1fr] content-start gap-x-8 gap-y-5 border-t border-line pt-6 text-[0.95rem] lg:col-span-5" data-reveal>
+          <dt class="mono-label">{t.contact.where}</dt><dd>{t.contact.whereV}</dd>
+          <dt class="mono-label">{t.contact.open}</dt><dd>{t.contact.openV}</dd>
+          <dt class="mono-label">{t.contact.mode}</dt><dd>{t.contact.modeV}</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+</Base>

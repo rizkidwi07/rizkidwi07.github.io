@@ -23,4 +23,17 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { projects };
+// Indonesian translations: only the fields that change; everything else comes from the English entry with the same id.
+const projectsId = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/projects-id' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    period: z.string(),
+    role: z.string(),
+    metricLabel: z.string(),
+    metricValue: z.string().optional(),
+  }),
+});
+
+export const collections = { projects, projectsId };

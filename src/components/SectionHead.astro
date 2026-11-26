@@ -1,0 +1,12 @@
+---
+interface Props { n: string; label: string; title: string }
+const { n, label, title } = Astro.props;
+---
+<div class="mb-12 md:mb-16" data-reveal>
+  <div class="flex items-center gap-4">
+    <span class="mono-label text-accent">{n}</span>
+    <span class="mono-label">{label}</span>
+    <span class="h-px flex-1 bg-line"></span>
+  </div>
+  <h2 class="serif mt-5 max-w-3xl text-[clamp(2rem,4.6vw,3.4rem)]">{title}</h2>
+</div>

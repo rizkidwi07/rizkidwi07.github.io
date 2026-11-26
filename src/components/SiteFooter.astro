@@ -1,0 +1,17 @@
+---
+import { ui, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<footer class="border-t border-line">
+  <div class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+    <p>© {new Date().getFullYear()} Rizki Dwi Sya’bana Nugraha. {t.footer.built}</p>
+    <p class="flex flex-wrap gap-6">
+      <a class="u-link hover:text-ink" href="mailto:rizkidwi78@gmail.com">Email</a>
+      <a class="u-link hover:text-ink" href="https://github.com/rizkidwi07" rel="noopener">GitHub</a>
+      <a class="u-link hover:text-ink" href="https://www.linkedin.com/in/rizkidwi7" rel="noopener">LinkedIn</a>
+      <a class="u-link hover:text-ink" href="#main">{t.footer.top}</a>
+    </p>
+  </div>
+</footer>

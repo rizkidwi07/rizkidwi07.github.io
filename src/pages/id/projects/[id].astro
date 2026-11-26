@@ -1,0 +1,11 @@
+---
+import CaseStudy from '../../../components/CaseStudy.astro';
+import { loadProjects } from '../../../i18n/projects';
+
+export async function getStaticPaths() {
+  const all = await loadProjects('id');
+  return all.map((project, i) => ({ params: { id: project.id }, props: { project, prev: all[i - 1], next: all[i + 1] } }));
+}
+const { project, prev, next } = Astro.props;
+---
+<CaseStudy lang="id" project={project} prev={prev} next={next} />
