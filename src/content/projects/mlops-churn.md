@@ -8,7 +8,7 @@ role: "Sole developer"
 stack: ["TFX", "TensorFlow Serving", "Docker", "Railway", "Prometheus"]
 metric: { value: "TFX", label: "pipeline served and monitored" }
 order: 3
-featured: true
+featured: false
 links:
   github: "https://github.com/rizkidwi07/Proyek-Akhir-MLOps"
 ---

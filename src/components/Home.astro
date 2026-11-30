@@ -24,6 +24,10 @@ const covers: Record<string, { kind: 'wide' | 'phones'; files: string[]; bare?: 
   'peka-toksin': { kind: 'phones', files: ['app-detect-mold.jpg', 'app-home.jpg'] },
   'mlops-churn': { kind: 'wide', files: ['prometheus.png'] },
 };
+const ticks = Array.from({ length: 72 }, (_, i) => {
+  const a = (i / 72) * Math.PI * 2, major = i % 6 === 0, r1 = major ? 86 : 88.5, r2 = 92;
+  return { x1: 100 + r1 * Math.cos(a), y1: 100 + r1 * Math.sin(a), x2: 100 + r2 * Math.cos(a), y2: 100 + r2 * Math.sin(a), major };
+});
 const exp = experience[lang];
 const edu = education[lang];
 const sk = skills[lang];
@@ -54,20 +58,27 @@ const ab = about[lang];
         </div>
       </div>
       <div class="lg:col-span-5" data-reveal="right" style="--d:200ms">
-        <div data-parallax="0.05">
-          <div class="crop mx-auto max-w-sm">
-            <span class="crop-b"></span>
-            <div class="overflow-hidden border border-line bg-surface">
+        <div data-parallax="0.05" class="mx-auto w-full max-w-[24rem]">
+          <div class="relative mx-auto aspect-square w-[70%] sm:w-[82%]">
+            <svg class="pointer-events-none absolute left-1/2 top-1/2 h-[122%] w-[122%] -translate-x-1/2 -translate-y-1/2" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+              <circle cx="100" cy="100" r="97" stroke="var(--border)" stroke-width="1" />
+              <circle class="ring-spin" cx="100" cy="100" r="92" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2 6" opacity="0.7" />
+              {ticks.map((t) => <line x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="var(--accent)" stroke-width={t.major ? 1.4 : 0.7} opacity={t.major ? 0.9 : 0.45} />)}
+            </svg>
+            <div class="absolute inset-0 overflow-hidden rounded-full border border-line bg-surface">
               {photo
-                ? <Image src={photo} alt={t.hero.photoAlt} width={720} class="aspect-[4/5] w-full object-cover" loading="eager" />
-                : <div class="work-cover grid aspect-[4/5] w-full place-items-center serif text-6xl text-accent" aria-hidden="true">RD</div>}
-              <dl class="grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 border-t border-line p-4 text-sm">
-                <dt class="mono-label">{t.hero.specBased}</dt><dd>{t.hero.specBasedV}</dd>
-                <dt class="mono-label">{t.hero.specFocus}</dt><dd>{t.hero.specFocusV}</dd>
-                <dt class="mono-label">{t.hero.specDegree}</dt><dd>{t.hero.specDegreeV}</dd>
-              </dl>
+                ? <Image src={photo} alt={t.hero.photoAlt} width={720} class="h-full w-full object-cover" style="object-position: center 22%" loading="eager" />
+                : <div class="work-cover grid h-full w-full place-items-center serif text-6xl text-accent" aria-hidden="true">RD</div>}
             </div>
+            <span class="chip top-[2%] right-[-6%] sm:top-[6%] sm:right-[-12%]">NLP</span>
+            <span class="chip top-[60%] right-[-12%] sm:top-[56%] sm:right-[-20%]">Computer vision</span>
+            <span class="chip bottom-[2%] left-[-8%] sm:bottom-[4%] sm:left-[-10%]">MLOps</span>
           </div>
+          <dl class="mt-12 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 border-t border-line pt-5 text-sm">
+            <dt class="mono-label">{t.hero.specBased}</dt><dd>{t.hero.specBasedV}</dd>
+            <dt class="mono-label">{t.hero.specFocus}</dt><dd>{t.hero.specFocusV}</dd>
+            <dt class="mono-label">{t.hero.specDegree}</dt><dd>{t.hero.specDegreeV}</dd>
+          </dl>
         </div>
       </div>
     </div>
